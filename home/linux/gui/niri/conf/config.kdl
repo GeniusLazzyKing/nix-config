@@ -1,0 +1,155 @@
+// niri 主配置文件(KDL 格式: https://kdl.dev)
+// "/-" 注释掉紧随其后的一整个节点;"//" 是行注释。
+// 完整文档: https://niri-wm.github.io/niri/Configuration:-Introduction
+
+// ===== 拆分引入(结构参考 ryan4yin/nix-config)=====
+// include 的相对路径基于「本文件所在目录」解析。
+// 正因有这个机制,default.nix 里必须用 mkOutOfStoreSymlink 把 conf/ 下
+// 所有文件软链到 ~/.config/niri/(普通的 store 拷贝会让 include 落空)。
+include "./keybindings.kdl"
+include "./windowrules.kdl"
+include "./niri-hardware.kdl"
+include "./spawn-at-startup.kdl"
+
+// ryan4yin 还有一项没引入,留作参考:
+// include "./noctalia-shell.kdl"  // 他把 noctalia shell 的集成(圆角、
+//   backdrop 壁纸、xdg-activation 放行)单独放一个文件。我虽然装了 noctalia
+//   包,但目前 shell 仍用 waybar + fuzzel + swaylock,用不到这层集成。
+// 他还有一行启动脚本(reorder-workspaces.sh),给多显示器上的命名工作区
+// 重排序;我是单屏 + 动态数字工作区,用不到,见 spawn-at-startup.kdl。
+
+// ===== 输入设备 =====
+// 完整选项: https://niri-wm.github.io/niri/Configuration:-Input
+input {
+    keyboard {
+        xkb {
+            // 留空则从 org.freedesktop.locale1 读取(可用 localectl 控制)。
+            // 多布局示例:
+            // layout "us,ru"
+            // options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
+        }
+
+        numlock  // 开机自动打开数字小键盘(ryan4yin 没开)
+
+        // track-layout "global"  // 键盘布局记忆方式: global=全局(默认) /
+        //   window=每个窗口各自记忆。单布局用户无感,没设。
+    }
+
+    touchpad {
+        tap             // 轻触=点击
+        natural-scroll  // 自然滚动(内容跟随手指方向)
+        // dwt          // 打字时禁用触摸板(disable-when-typing)。
+        //   ryan4yin 开了;我外接鼠标为主,没开。
+        // dwtp            // 用指点杆时禁用触摸板
+        // drag false      // 禁用轻触拖拽
+        // accel-speed 0.2
+        // accel-profile "flat"
+    }
+
+    mouse {
+        accel-speed 0.2       // 指针加速速度
+        accel-profile "flat"  // 平直曲线(移动距离恒定映射,无加速度)
+        // natural-scroll
+    }
+
+    trackpoint {
+        // 小红点(TrackPoint)。全部留空=默认行为,t430 上够用。
+        // accel-speed 0.2
+        // accel-profile "flat"
+        // scroll-method "on-button-down"  // 按住中键滚动
+    }
+
+    // warp-mouse-to-focus  // 切焦点时鼠标跳到窗口中心,没开(容易找不到光标)
+
+    // focus-follows-mouse max-scroll-amount="0%"  // 鼠标划入即聚焦;
+    //   max-scroll-amount="0%" 限制只对完全在屏内的窗口生效。保持点击聚焦,没开。
+}
+
+// ===== 布局外观 =====
+// https://niri-wm.github.io/niri/Configuration:-Layout
+layout {
+    gaps 10  // 窗口间距(逻辑像素)
+
+    // 聚焦一个屏幕外的列时何时居中:
+    //   never(默认)贴边即可 / always 永远居中 / on-overflow 放不下才居中
+    center-focused-column "never"
+
+    // Mod+R 循环切换的预设列宽(占输出宽度的比例)
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        // fixed 1920  // 也可以给固定逻辑像素宽度
+    }
+    // preset-window-heights { ... }  // 对应的预设高度(Mod+Ctrl+Shift+R 循环),没设
+
+    default-column-width { proportion 0.5; }  // 新窗口默认半屏
+    // default-column-width {}  // 留空则由窗口自己决定初始宽度
+
+    // 焦点环:默认画在窗口背后的实心矩形,半透明窗口会透出来;
+    // 已配合 prefer-no-csd(见本文件末尾)和 window-rule 的
+    // draw-border-with-background false(见 windowrules.kdl)缓解。
+    focus-ring {
+        width 2
+        active-color "#ebdbb2"      // 活跃显示器上的焦点色(gruvbox 米色)
+        // inactive-color "#505050"  // 非活跃显示器上的颜色;单屏看不到,没设
+
+        // 也可以用渐变(优先于纯色),与 CSS linear-gradient 同语法:
+        // active-gradient from="#80c8ff" to="#c7ff7f" angle=45
+    }
+
+    border {
+        off  // 常驻边框;开它通常就该关掉 focus-ring。我只用 focus-ring。
+        width 4
+        active-color "#ebdbb2"
+        inactive-color "#505050"
+        urgent-color "#9b0000"  // 请求注意的窗口(如终端 bell)的边框色
+    }
+
+    // 窗口阴影(ryan4yin 没开,我开了)
+    shadow {
+        on
+        softness 20        // 模糊半径
+        spread 2           // 扩散
+        offset x=-4 y=-4   // 偏移
+        color "#0007"
+        // draw-behind-window true  // 画到窗口背后,可修 CSD 圆角内的阴影瑕疵;
+        //   更干净的做法是 prefer-no-csd + geometry-corner-radius,已用前者。
+    }
+
+    struts {
+        // 外层留白(类似面板的占位),左右 strut 会让相邻的列永远露出一截。
+        // left 64
+        // right 64
+        // top 64
+        // bottom 64
+    }
+}
+
+// ===== 其余全局项 =====
+
+// 光标主题与大小(同时导出 XCURSOR_THEME / XCURSOR_SIZE 环境变量)。
+// 用系统默认,没设:
+// cursor {
+//     xcursor-theme "default"
+//     xcursor-size 24
+// }
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+// 请求客户端省略自己的装饰(CSD),并告知窗口处于平铺状态(去掉部分圆角)。
+// 也能修半透明窗口下 focus-ring/border 透底的问题。
+// 改这项需要重启应用才生效。
+prefer-no-csd
+
+// 截图保存路径,strftime 时间格式;~ 会展开为家目录。
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+// screenshot-path null  // 不存盘,只进剪贴板
+
+// 动画: https://niri-wm.github.io/niri/Configuration:-Animations
+animations {
+    // off           // 关闭全部动画
+    // slowdown 3.0  // 全局减速倍数;<1 反而加速。保持默认手感,没设。
+}

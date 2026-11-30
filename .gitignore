@@ -1,0 +1,11 @@
+# Nix
+result
+result-*
+
+# 环境
+.direnv/
+
+# 编辑器
+*.swp
+*.swo
+*~

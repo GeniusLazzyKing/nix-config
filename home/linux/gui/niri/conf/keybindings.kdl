@@ -1,0 +1,212 @@
+// 键位绑定。
+// 修饰键用 + 连接,最后是 XKB 键名(可用 wev 查看);
+// "Mod" 在 TTY 下 = Super,在 winit 窗口里 = Alt。
+// 这里的大部分动作也能用 `niri msg action <动作名>` 在命令行触发。
+
+binds {
+    // Mod+Shift+/ 通常就是 Mod+?,显示重要快捷键弹窗
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // ===== 启动程序 =====
+    Mod+Return hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
+    Mod+B hotkey-overlay-title="Run an Application: qutebrowser" { spawn "qutebrowser"; }
+    Mod+D { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    // Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
+    // ⚠ 注意:alacritty / swaylock 目前不在我的 nix 配置里
+    //   (gui 层装的是 kitty / fuzzel / noctalia),这两条是模板遗留,
+    //   按了不会有反应;要用就把对应包装进 home/linux/gui/,或改绑已装程序。
+    //
+    // ryan4yin 的做法(参考):终端绑 Mod+Return,启动器/锁屏全委托给 shell:
+    Ctrl+Alt+L { spawn "noctalia" "msg" "session" "lock"; }
+
+    // spawn-sh:需要管道 / 多命令 / 变量时用,整串作为一个参数传给 sh -c。
+    // 例:开关屏幕阅读器 orca(hotkey-overlay-title=null 不进快捷键弹窗)
+    Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
+
+    // ===== 音量(PipeWire / WirePlumber)=====
+    // allow-when-locked=true:锁屏下也能用;-l 1.0 限制音量不超过 100%。
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    // ryan4yin 的做法(参考):交给 noctalia,自带 OSD 提示条:
+    // XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
+
+    // ===== 媒体键(playerctl,任何 MPRIS 播放器都响应)=====
+    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }
+    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
+
+    // ===== 亮度 =====
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+    // 键盘背光(t430 没有可调背光键盘,没绑;有背光的机器可参考):
+    // XF86KbdBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--device=kbd_backlight" "set" "10%+"; }
+
+    // Overview:工作区/窗口的缩放总览。
+    // 也可以把鼠标推到左上角热区,或触摸板四指上滑。
+    Mod+O repeat=false { toggle-overview; }
+
+    Mod+Q repeat=false { close-window; }
+
+    // ===== 焦点移动(方向键 + vim 键两套)=====
+    Mod+H     { focus-column-left; }
+    Mod+J     { focus-window-down; }
+    Mod+K     { focus-window-up; }
+    Mod+L     { focus-column-right; }
+
+    Mod+Ctrl+H     { move-column-left; }
+    Mod+Ctrl+J     { move-window-down; }
+    Mod+Ctrl+K     { move-window-up; }
+    Mod+Ctrl+L     { move-column-right; }
+
+    // 到列首/列尾再按会跨工作区的变体(没绑,保持不跨):
+    // Mod+J     { focus-window-or-workspace-down; }
+    // Mod+K     { focus-window-or-workspace-up; }
+    // Mod+Ctrl+J     { move-window-down-or-to-workspace-down; }
+    // Mod+Ctrl+K     { move-window-up-or-to-workspace-up; }
+
+    Mod+Home { focus-column-first; }
+    Mod+End  { focus-column-last; }
+    Mod+Ctrl+Home { move-column-to-first; }
+    Mod+Ctrl+End  { move-column-to-last; }
+
+    // ===== 多显示器(单屏暂时用不到,先留着)=====
+    Mod+Shift+H     { focus-monitor-left; }
+    Mod+Shift+J     { focus-monitor-down; }
+    Mod+Shift+K     { focus-monitor-up; }
+    Mod+Shift+L     { focus-monitor-right; }
+
+    Mod+Shift+Ctrl+H     { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+J     { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+K     { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+L     { move-column-to-monitor-right; }
+
+    // 也有只移单个窗口、或移整个工作区到另一台显示器的命令(没绑):
+    // Mod+Shift+Ctrl+Left  { move-window-to-monitor-left; }
+    // Mod+Shift+Ctrl+Left  { move-workspace-to-monitor-left; }
+
+    // ===== 工作区切换 =====
+    Mod+Page_Down      { focus-workspace-down; }
+    Mod+Page_Up        { focus-workspace-up; }
+    Mod+U              { focus-workspace-down; }
+    Mod+I              { focus-workspace-up; }
+    Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
+    Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
+    Mod+Ctrl+U         { move-column-to-workspace-down; }
+    Mod+Ctrl+I         { move-column-to-workspace-up; }
+    Mod+Shift+Page_Down { move-workspace-down; }
+    Mod+Shift+Page_Up   { move-workspace-up; }
+    Mod+Shift+U         { move-workspace-down; }
+    Mod+Shift+I         { move-workspace-up; }
+
+    // 鼠标滚轮切工作区/移列。cooldown-ms=150 防止滚一下跳好几个。
+    // 方向受 natural-scroll 影响。
+    Mod+WheelScrollDown      cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp        cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }
+
+    Mod+WheelScrollRight      { focus-column-right; }
+    Mod+WheelScrollLeft       { focus-column-left; }
+    Mod+Ctrl+WheelScrollRight { move-column-right; }
+    Mod+Ctrl+WheelScrollLeft  { move-column-left; }
+
+    // 应用内 Shift+滚轮通常是横向滚动,这里复刻到列导航上
+    Mod+Shift+WheelScrollDown      { focus-column-right; }
+    Mod+Shift+WheelScrollUp        { focus-column-left; }
+    Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
+    Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
+
+    // 触摸板滚动也能绑(连续滚动会被切成离散步进,没绑):
+    // Mod+TouchpadScrollDown { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.02+"; }
+    // Mod+TouchpadScrollUp   { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.02-"; }
+
+    // ===== 数字工作区 =====
+    // 注意 niri 是动态工作区系统,按编号指是「尽力而为」:
+    // 指向超出现有数量的编号会落到最底部那个空工作区。
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+    Mod+Ctrl+6 { move-column-to-workspace 6; }
+    Mod+Ctrl+7 { move-column-to-workspace 7; }
+    Mod+Ctrl+8 { move-column-to-workspace 8; }
+    Mod+Ctrl+9 { move-column-to-workspace 9; }
+    // ryan4yin 的做法(参考):命名工作区,语义固定、不随动态编号漂移,
+    // 需配合 niri-hardware.kdl 里的 workspace 声明和 window-rule 路由:
+    // Mod+1 { focus-workspace "1terminal"; }
+    // Mod+Ctrl+1 { move-column-to-workspace "1terminal"; }
+
+    // Mod+Tab { focus-workspace-previous; }  // 在当前和上一个工作区间往返,没绑
+
+    // ===== 列操作 =====
+    // 把窗口并入旁边列 / 从列里弹出;单列窗口则被旁边的列吞并
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Comma  { consume-window-into-column; }   // 从右边列吞一个窗口进本列底部
+    Mod+Period { expel-window-from-column; }     // 把本列底部窗口吐到右边
+
+    // ===== 尺寸 =====
+    Mod+R { switch-preset-column-width; }        // 循环 preset-column-widths
+    Mod+Shift+R { switch-preset-column-width-back; }  // 反向循环
+    Mod+Ctrl+Shift+R { switch-preset-window-height; } // 循环预设高度(未设预设则无效)
+    Mod+Ctrl+R { reset-window-height; }          // 高度复位
+
+    Mod+F { maximize-column; }        // 最大化列(保留 gaps 和边框)
+    Mod+Shift+F { fullscreen-window; } // 真全屏
+    Mod+M { maximize-window-to-edges; } // 撑到屏幕边缘(不留 gaps,等同普通最大化)
+
+    Mod+Ctrl+F { expand-column-to-available-width; } // 扩展到其他列没占的剩余空间
+
+    Mod+C { center-column; }          // 居中当前列
+    Mod+Ctrl+C { center-visible-columns; } // 居中所有完全可见的列
+
+    // 精细调宽:百分比相对屏幕宽;也可给像素值,如 "1000"、"-5"、"+5"
+    // (像素是逻辑像素,scale 2.0 下 100 逻辑像素 = 200 物理像素)
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    // ===== 浮动 / 标签页化 =====
+    Mod+V       { toggle-window-floating; }              // 平铺 <-> 浮动
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; } // 焦点在两区间跳
+    Mod+W { toggle-column-tabbed-display; }  // 列内窗口改为竖排标签页显示
+
+    // 键盘布局切换(没绑;若启用,注意不要在 xkb options 里再设同一热键,
+    // 否则会一次按两下 —— xkb 切一次、niri 又切一次):
+    // Mod+Space       { switch-layout "next"; }
+    // Mod+Shift+Space { switch-layout "prev"; }
+
+    // ===== 截图(niri 内置)=====
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print { screenshot-window; }
+    // ryan4yin 的做法(参考):交给 noctalia,自带选区和标注:
+    // Print { spawn "noctalia" "msg" "screenshot-region"; }
+    // Ctrl+Print { spawn "noctalia" "msg" "screenshot-fullscreen"; }
+
+    // 远程桌面 / KVM 类应用会请求 niri 暂停处理快捷键(原样转发按键)。
+    // 这个「逃生舱」保证即使被 inhibit 也能切回来;
+    // allow-inhibiting=false 也可以加到其他绑定上。
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // quit 有确认对话框,防误触
+    Mod+Shift+E { quit; }
+    Ctrl+Alt+Delete { quit; }
+
+    // 关闭显示器电源;任意输入(动鼠标/按键)唤醒
+    Mod+Shift+P { power-off-monitors; }
+}

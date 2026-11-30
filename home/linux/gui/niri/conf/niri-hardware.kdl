@@ -1,0 +1,47 @@
+// ===== 机器相关的硬件配置:显示器输出 + 命名工作区 =====
+// ryan4yin 把这份文件按主机分开(hosts/<主机名>/niri-hardware.kdl),
+// 因为输出布局天然是机器相关的。我现在只有 t430 一台机器,
+// 先统一放在 conf/ 下;以后加第二台机器时,按 CLAUDE.md 的约定
+// 把本文件挪到 home/hosts/linux/<主机名>/ 那边单独软链。
+
+// --- 输出 ---
+// 接口名(eDP-1 / DP-1)由内核探测顺序决定,外接扩展坞或休眠后可能变。
+// ryan4yin 改用「厂商 型号 序列号」整串匹配(用 `niri msg outputs` 查),
+// 换接口也不受影响。
+//
+// 刷新率要写 `niri msg outputs` 报的精确值:niri 精确匹配,
+// 标称 144Hz 的面板实际模式可能是 143.999,写 "144" 会静默落空、
+// 退回默认模式。
+
+/-output "eDP-1" {
+    // off                    // 禁用这个输出
+
+    // "<宽>x<高>" 或 "<宽>x<高>@<刷新率>";省略刷新率选该分辨率下最高的,
+    // 整个 mode 省略或无效则全自动。
+    mode "1920x1080@120.030"
+
+    scale 2                  // 整数或小数都行,如 1.5
+    transform "normal"       // normal/90/180/270/flipped/flipped-90...
+
+    // 全局坐标系里的位置,影响 focus-monitor-* 的方向和光标跨屏移动。
+    // 要按逻辑像素算:3840x2160 配 scale 2.0 的逻辑尺寸是 1920x1080,
+    // 另一台挨在它右边就放 x=1920。不设或重叠则自动摆放。
+    position x=1280 y=0
+
+    // variable-refresh-rate on-demand=true
+    //   按需 VRR(ryan4yin 用法):桌面保持固定刷新率,避免低负载闪烁;
+    //   游戏窗口在 window-rule 里用 variable-refresh-rate true 单独开启。
+    //   我目前整条 output 都没启用,自动模式即可。
+}
+
+// --- 命名工作区 ---
+// ryan4yin 用命名工作区代替数字编号(1terminal/2browser/3chat/...):
+//   1. 在这里声明并绑到具体输出;
+//   2. keybindings.kdl 里 focus-workspace "名字" 直达;
+//   3. windowrules.kdl 里 open-on-workspace 让应用自动落位;
+//   4. 启动时跑 reorder-workspaces.sh 把顺序排死
+//      (niri 对每台显示器维护独立编号,动态编号会漂移)。
+// 我用数字工作区 + 动态管理就够了,全部留作注释示例:
+//
+// workspace "1terminal" { open-on-output "eDP-1"; }
+// workspace "2browser"  { open-on-output "eDP-1"; }

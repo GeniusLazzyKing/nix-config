@@ -1,0 +1,73 @@
+// 窗口规则:按 app-id / title 正则匹配,对单类窗口调整行为。
+// 文档: https://niri-wm.github.io/niri/Configuration:-Window-Rules
+// match 是正则在串内任意位置匹配,要精确匹配记得用 ^...$ 锚定。
+
+// 焦点环画成描边而不是窗口背后的实心矩形。
+// 默认行为下,半透明终端底下会透出整块的焦点色。
+window-rule {
+    draw-border-with-background false
+}
+
+// 规避 WezTerm 首次 configure 的 bug:给空的默认列宽,让它自己决定。
+window-rule {
+    match app-id=r#"^org\.wezfurlong\.wezterm$"#
+    default-column-width {}
+}
+
+// Firefox 画中画窗口默认浮动(host 版和 flatpak 版的 app-id 都以 firefox 结尾)。
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+// ===== 以下是我没用到、留作参考的规则 =====
+
+// 密码管理器防截屏(ryan4yin 没用,niri 官方示例):
+// block-out-from "screen-capture" 让窗口在截图/录屏里黑掉。
+/-window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id=r#"^org\.gnome\.World\.Secrets$"#
+    block-out-from "screen-capture"
+    // 只想防直播/共享屏幕、本地截图仍可见的话用:
+    // block-out-from "screencast"
+}
+
+// 全局圆角(niri 官方示例;ryan4yin 在 noctalia-shell.kdl 里开了同款,
+// 配 radius 20 + clip-to-geometry,圆角处会把窗口内容裁掉):
+/-window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// ryan4yin 的命名工作区路由(参考):让应用打开时自动落到固定工作区。
+// 需要先在 niri-hardware.kdl 里声明对应 workspace。
+// window-rule {
+//     match app-id="firefox"
+//     open-on-workspace "2browser"
+//     open-maximized true   // 打开即最大化列(留 gaps 的那种)
+// }
+
+// ryan4yin 的区分终端小技巧(参考):两个终端配置完全一致时,
+// 给其中一个单独的焦点环颜色,一眼分清当前在哪个终端里。
+// window-rule {
+//     match app-id="kitty"
+//     focus-ring { active-color "#f5c2e7"; }  // catppuccin pink
+// }
+
+// ryan4yin 的游戏窗口规则(参考):Proton 游戏(app-id 为 steam_app_<ID>)
+// 强制真全屏 + 开 VRR;不要 exclude 空标题 —— XWayland 窗口可能先
+// commit 再设标题,排除空标题会让游戏错过规则、卡在窗口化。
+// window-rule {
+//     match app-id="^steam_app_[0-9]+$"
+//     open-fullscreen true
+//     variable-refresh-rate true
+// }
+
+// ryan4yin 的通知规则(参考):空 app-id 的窗口(多为通知)浮动到
+// 右下角且不抢焦点。
+// window-rule {
+//     match app-id="^$"
+//     open-floating true
+//     open-focused false
+//     default-floating-position x=0 y=0 relative-to="bottom-right"
+// }

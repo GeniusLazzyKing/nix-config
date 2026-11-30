@@ -1,0 +1,16 @@
+// 会话启动时要拉起的程序。
+// 注:niri 作为会话运行时也支持 xdg-desktop-autostart,
+// 需要按桌面规范自启的东西也可以走那边。
+
+// ryan4yin 的做法(参考):shell 全权交给 noctalia
+// (状态栏/启动器/通知/锁屏/截图一体),整个文件只有一行:
+spawn-at-startup "noctalia"
+// 我的 gui 层其实已经装了 noctalia 包,想切换的话注释掉 waybar 换这行即可。
+
+// 需要 shell 功能(管道/变量/多命令)时用 spawn-sh 版本:
+// spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
+
+// ryan4yin 还用这跑过一个 reorder-workspaces.sh:他有多台显示器 +
+// 命名工作区,niri 给每台显示器维护独立的编号序列,启动后需要脚本
+// 用 `niri msg action move-workspace-to-index` 把命名工作区排回固定顺序。
+// 我单屏 + 动态数字工作区,用不到。
