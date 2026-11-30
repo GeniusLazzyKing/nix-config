@@ -2,7 +2,7 @@
 { pkgs, ... }:
 
 {
-  imports = [ ./fish ./git.nix ];
+  imports = [ ./fish ./git.nix ./kitty ];
 
   # 会话环境变量
   home.sessionVariables = {
