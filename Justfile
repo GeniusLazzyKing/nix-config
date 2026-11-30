@@ -14,6 +14,18 @@ test:
 eval-host host:
     nix eval .#nixosConfigurations.{{host}}.config.system.build.toplevel.drvPath --raw
 
+# macOS:求值自检（只算 drvPath，不构建不切换）
+eval-darwin host:
+    nix eval .#darwinConfigurations.{{host}}.config.system.build.toplevel.drvPath --raw
+
+# macOS:重建并切换本机
+darwin-switch:
+    sudo darwin-rebuild switch --flake .#mac
+
+# macOS:只构建不切换
+darwin-build:
+    darwin-rebuild build --flake .#mac
+
 # 只构建不切换
 build-host host:
     nixos-rebuild build --flake .#{{host}}

@@ -26,17 +26,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # macOS 机器:nix-darwin 提供 darwinSystem 与 macOS 系统栈
+    # 复用本 flake 的 nixpkgs,避免 Linux / macOS 两套 nixpkgs 分裂
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     ########################  模板:未来按需解锁的输入  ########################
     #
     # # stable 源:unstable 上某个包坏掉时,从这里定点取包
     # nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
-    #
-    # # macOS 机器(配合 modules/darwin/ 与 outputs/ 的 darwin 架构)
-    # nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    # nix-darwin = {
-    #   url = "github:lnl7/nix-darwin";
-    #   inputs.nixpkgs.follows = "nixpkgs-darwin";
-    # };
     #
     # # 密钥管理(secrets/ 目录只放密文)
     # agenix = {

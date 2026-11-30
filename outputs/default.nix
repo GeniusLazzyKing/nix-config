@@ -23,19 +23,21 @@ let
     # aarch64-linux = import ./aarch64-linux args;   # 该架构的机器出现时建目录并解开
   };
   nixosSystemValues = builtins.attrValues nixosSystems;
+
+  # mac(nix-darwin):目录名不带架构,架构写在 outputs/darwin/src/<host>.nix 的 system 里
+  darwinSystems = {
+    darwin = import ./darwin args;
+  };
+  darwinSystemValues = builtins.attrValues darwinSystems;
 in
 {
   nixosConfigurations = lib.attrsets.mergeAttrsList (
     map (it: it.nixosConfigurations or { }) nixosSystemValues
   );
 
-  # 将来加 mac（nix-darwin）时解开下面两块并建 outputs/aarch64-darwin/
-  # darwinSystems = {
-  #   aarch64-darwin = import ./aarch64-darwin args;
-  # };
-  # darwinConfigurations = lib.attrsets.mergeAttrsList (
-  #   map (it: it.darwinConfigurations or { }) (builtins.attrValues darwinSystems)
-  # );
+  darwinConfigurations = lib.attrsets.mergeAttrsList (
+    map (it: it.darwinConfigurations or { }) darwinSystemValues
+  );
 
   formatter = forAllSystems (system: inputs.nixpkgs.legacyPackages.${system}.nixfmt);
 

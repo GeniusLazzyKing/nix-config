@@ -1,31 +1,39 @@
 # nix-config
 
-zzy 的 NixOS / Home Manager 配置（flake），桌面为 **niri + Noctalia**，跟踪 `nixos-unstable`。目录骨架与 [ryan4yin/nix-config](https://github.com/ryan4yin/nix-config) 对齐。
+zzy 的 NixOS / nix-darwin / Home Manager 配置（flake），桌面为 **niri + Noctalia**，跟踪 `nixos-unstable`。目录骨架与 [ryan4yin/nix-config](https://github.com/ryan4yin/nix-config) 对齐。
 
 ## 常用命令
 
 ```sh
-just check    # nix flake check 求值自检
-just switch   # 重建并切换本机（flake 目标取当前 hostname）
-just build    # 只构建不切换
-just update   # 更新 flake.lock
-just gc       # 垃圾回收
+just test         # 求值自检（只算 drvPath）：t430
+just switch       # 重建并切换本机（flake 目标取当前 hostname）
+just build        # 只构建不切换
+just darwin-switch # macOS：darwin-rebuild switch --flake .#mac
+just darwin-build  # macOS：只构建不切换
+just update       # 更新 flake.lock
+just gc           # 垃圾回收
 ```
 
 ## 装配流程
 
 ```
-flake.nix                          inputs: nixpkgs(unstable) / home-manager / noctalia
+flake.nix                          inputs: nixpkgs(unstable) / home-manager / noctalia / nix-darwin
   └─ outputs/default.nix           组装层：合并各架构目录，args = { inputs, mylib, myvars }
-       └─ outputs/<arch>/          按架构分目录，自动加载 src/ 下每个文件
-            └─ src/<host>.nix      ★ 一机一文件：mylib.nixosSystem { ... }
-                 ├─ lib/nixosSystem.nix          nixosSystem + home-manager 接线
-                 ├─ modules/nixos                可复用 NixOS 模块聚合器（base 基线）
+       ├─ outputs/x86_64-linux/    按架构分目录，自动加载 src/ 下每个文件
+       │    └─ src/<host>.nix      ★ 一机一文件：mylib.nixosSystem { ... }
+       │         ├─ lib/nixosSystem.nix          nixosSystem + home-manager 接线
+       │         ├─ modules/nixos                可复用 NixOS 模块聚合器（base 基线）
+       │         ├─ hosts/<host>                 主机装配入口（系统层，平铺）
+       │         └─ home-manager 桥接（home-modules）
+       │              └─ home/hosts/linux/<host>.nix   用户层装配入口
+       │                   ├─ home/base/    三端通用：home.nix 身份 / core / tui
+       │                   └─ home/linux/   平台专属：gui.nix 入口 + gui/（桌面机）
+       └─ outputs/darwin/          macOS 同构（目录名不带架构，架构写在 src/<host>.nix）
+            └─ src/<host>.nix      ★ mylib.macosSystem { system = "aarch64-darwin"; ... }
+                 ├─ lib/macosSystem.nix           darwinSystem + home-manager 接线
+                 ├─ modules/darwin                可复用 nix-darwin 模块聚合器（base 基线）
                  ├─ hosts/<host>                 主机装配入口（系统层，平铺）
-                 └─ home-manager 桥接（home-modules）
-                      └─ home/hosts/linux/<host>.nix   用户层装配入口
-                           ├─ home/base/    三端通用：home.nix 身份 / core / tui
-                           └─ home/linux/   平台专属：gui.nix 入口 + gui/（桌面机）
+                 └─ home/hosts/darwin/<host>.nix 用户层装配入口（含 home.homeDirectory）
 ```
 
 ## 目录结构
@@ -37,10 +45,11 @@ flake.nix                          inputs: nixpkgs(unstable) / home-manager / no
 | `default.nix` | 构建 `mylib` / `myvars`，合并各架构输出；`formatter`（nix fmt）；`lib`（调试用） |
 | `<arch>/default.nix` | 自动加载 `src/` 下每个 `.nix` 并合并（新机器放进 src/ 即生效，无需登记） |
 | `<arch>/src/<host>.nix` | **★ 一台机器一个文件**：调 `mylib.nixosSystem` 传 `nixos-modules` / `home-modules` |
+| `darwin/` | macOS 平台：目录名不带架构（架构写在 `darwin/src/<host>.nix` 的 `system`），其余同构 |
 
 ### `hosts/` — 一机一目录（内核，平铺）
 
-当前主机见 [hosts/README.md](hosts/README.md)（只有 `t430` 一台：desktop / Intel / niri + Noctalia）。
+当前主机见 [hosts/README.md](hosts/README.md)（`t430`：desktop / Intel / niri + Noctalia；`mac`：macOS / nix-darwin）。
 
 每台机器的内部结构（以 `hosts/t430/` 为例）：
 
@@ -65,11 +74,12 @@ flake.nix                          inputs: nixpkgs(unstable) / home-manager / no
 
 | 路径 | 作用 |
 | --- | --- |
-| `base/` | 三端（NixOS / nix-darwin / HM）共享模块（预留，出现 macOS 主机才填充） |
+| `base/` | 三端（NixOS / nix-darwin / HM）共享模块（预留，出现更多 macOS 主机时再抽） |
 | `nixos/default.nix` | NixOS 模块聚合器：默认只含 `./base` |
 | `nixos/base/` | NixOS 系统基线（含 overlays 接线；nix.gc 等通配策略待填充） |
 | `nixos/desktop.nix` | 桌面角色（niri 会话开关），由桌面机显式 import |
-| `darwin/` | macOS 模块（预留，空） |
+| `darwin/default.nix` | nix-darwin 模块聚合器：默认只含 `./base` |
+| `darwin/base/` | macOS 系统基线：flakes 开关、`allowUnfree`、自动 GC |
 
 ### `lib/` — mylib 统一入口
 
@@ -77,8 +87,7 @@ flake.nix                          inputs: nixpkgs(unstable) / home-manager / no
 | --- | --- |
 | `default.nix` | mylib 入口 |
 | `nixosSystem.nix` | `nixosSystem` + home-manager 接线（新增机器不用改这里） |
-
-未来 nix-darwin 机器加 `macosSystem.nix`（配合 `modules/darwin/` 与 `outputs/aarch64-darwin/`）。
+| `macosSystem.nix` | `darwinSystem` + home-manager 接线（显式 `nixpkgs.hostPlatform`） |
 
 ### `home/` — 用户层（单用户 zzy，按平台组织）
 
@@ -90,7 +99,7 @@ flake.nix                          inputs: nixpkgs(unstable) / home-manager / no
 | `linux/core.nix` | Linux 无桌面装配入口（服务器用） |
 | `linux/gui.nix` + `linux/gui/` | Linux 桌面入口 + 图形应用：kitty / qutebrowser / vesktop / fuzzel / noctalia；`gui/niri/` 是 niri 会话配置 |
 | `hosts/linux/t430.nix` | t430 的用户层装配入口（机器专属用户配置写这里） |
-| `darwin/`、`hosts/darwin/` | macOS 预留 |
+| `hosts/darwin/mac.nix` | mac 的用户层装配入口（三端通用 + `home.homeDirectory`） |
 
 ### 其余顶层目录
 
@@ -104,9 +113,45 @@ flake.nix                          inputs: nixpkgs(unstable) / home-manager / no
 | `Justfile` | 常用命令（见上） |
 | `CLAUDE.md` | 架构指南：改动前先想清属于哪一层 |
 
+## macOS 首次装机（nix-darwin）
+
+nix-darwin 没有安装器，顺序是：先装单用户 Nix，再用 flake 里的配置接管系统。
+
+```sh
+# 1. 装 Nix（官方脚本；装完重开终端，确认多用户模式）
+sh <(curl -L https://nixos.org/nix/install)
+
+# 2. 拉配置
+git clone git@github.com:GeniusLazzyKing/nix-config.git ~/nix-config
+cd ~/nix-config
+
+# 3. 第一次：还没有 darwin-rebuild，先借 nix-darwin 自带的
+nix flake update nix-darwin        # 把 nix-darwin 写进 flake.lock
+nix flake check
+sudo nix run nix-darwin/nix-darwin#darwin-rebuild -- switch --flake .#mac
+
+# 4. 之后日常
+just darwin-switch
+```
+
+注意：
+
+- `outputs/darwin/src/mac.nix` 里的 `system` 默认 `aarch64-darwin`（Apple Silicon）；Intel Mac 改成 `x86_64-darwin`。
+- `system.stateVersion` 取 `vars/defaults.nix` 的 `darwinStateVersion`（整数），第一次装完照 `darwin-rebuild` 的提示核对一次，别再改。
+- Homebrew 没有纳入（要用就自己 `brew`，或用 nix-darwin 的 `homebrew` 模块再加）。
+
 ## 新增机器
 
-1. 在 `outputs/<arch>/src/` 加 `<name>.nix`（参照 `t430.nix`），自动加载无需登记
+### NixOS
+
+1. 在 `outputs/x86_64-linux/src/` 加 `<name>.nix`（参照 `t430.nix`），自动加载无需登记
 2. 建 `hosts/<name>/` 目录（平铺，参照 t430）
 3. 建 `home/hosts/linux/<name>.nix`（桌面 imports `../../linux/gui.nix`，服务器 imports `../../linux/core.nix`）
+4. 在 `hosts/README.md` 登记一行
+
+### macOS
+
+1. 在 `outputs/darwin/src/` 加 `<name>.nix`（参照 `mac.nix`），`system` 写真实架构
+2. 建 `hosts/<name>/` 目录（`default.nix` 里 `scanPaths ./` 自动加载）
+3. 建 `home/hosts/darwin/<name>.nix`（imports `base/home.nix` + `base/core` + `base/tui`，并设 `home.homeDirectory`）
 4. 在 `hosts/README.md` 登记一行

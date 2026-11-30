@@ -12,8 +12,8 @@ let
     # 一台 NixOS 机器 = nixosSystem(系统模块) + home-manager(用户模块)
     nixosSystem = import ./nixosSystem.nix { inherit inputs mylib myvars; };
 
-    # 将来 mac 主机出现时解开下面这行，并补 lib/macosSystem.nix
-    # macosSystem = import ./macosSystem.nix { inherit inputs mylib myvars; };
+    # 一台 mac = darwinSystem(系统模块) + home-manager(用户模块)
+    macosSystem = import ./macosSystem.nix { inherit inputs mylib myvars; };
 
     # 相对仓库根取路径，避免满屏 ../../..
     relativeToRoot = lib.path.append ../.;
