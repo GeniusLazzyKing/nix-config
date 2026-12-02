@@ -1,15 +1,12 @@
-# modules/nix.nix — Nix 自身：缓存、实验特性、垃圾回收
-{
-  pkgs,
-  config,
-  ...
-}:
+# modules/common/nix.nix — Nix 自身：实验特性、缓存、垃圾回收（NixOS 与 darwin 共用）
+{ ... }:
+
 {
   nix.settings = {
     # 实验特性：flake 与 nix-command
-    experimental-features = [ 
-    "nix-command" 
-    "flakes" 
+    experimental-features = [
+      "nix-command"
+      "flakes"
     ];
 
     # 二进制缓存。priority 数字越小越先尝试，官方默认 40。
@@ -20,5 +17,11 @@
       "https://mirrors.ustc.edu.cn/nix-channels/store?priority=20"
       "https://cache.nixos.org/"
     ];
+  };
+
+  # 自动 GC：各平台都支持（darwin 侧由 nix-darwin 落到 launchd）
+  nix.gc = {
+    automatic = true;
+    options = "--delete-older-than 14d";
   };
 }

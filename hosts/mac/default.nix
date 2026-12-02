@@ -16,4 +16,9 @@
   users.users.${myvars.username}.home = "/Users/${myvars.username}";
 
   time.timeZone = myvars.timeZone;
+
+  # 机器名（Bonjour / 终端提示符 / 共享里看到的名字）
+  networking.computerName = "mac";
+  networking.hostName = "mac";
+  networking.localHostName = "mac";
 }

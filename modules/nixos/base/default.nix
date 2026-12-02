@@ -5,5 +5,7 @@
 {
   imports = [
     ./overlays.nix
+    ./fonts.nix
+    ../../base
   ];
 }
