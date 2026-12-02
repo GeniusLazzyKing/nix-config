@@ -24,9 +24,9 @@ let
   };
   nixosSystemValues = builtins.attrValues nixosSystems;
 
-  # mac(nix-darwin):目录名不带架构,架构写在 outputs/darwin/src/<host>.nix 的 system 里
+  # mac(nix-darwin):对齐参考仓库，目录名就是架构名
   darwinSystems = {
-    darwin = import ./darwin args;
+    aarch64-darwin = import ./aarch64-darwin args;
   };
   darwinSystemValues = builtins.attrValues darwinSystems;
 in

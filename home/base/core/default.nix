@@ -2,11 +2,7 @@
 { pkgs, ... }:
 
 {
-  imports = [
-    ../../../modules/home/kitty
-    ../../../modules/home/git
-    ../../../modules/home/fish
-  ];
+  imports = [ ./fish ./git.nix ./kitty ];
 
   home.sessionVariables = {
     EDITOR = "nvim";
