@@ -111,7 +111,6 @@ flake.nix                          inputs: nixpkgs(unstable) / home-manager / no
 | `tests/` | 求值自检用例（只求值不构建；手动命令见文件头注释） |
 | `docs/` | 主题文档：BACKUP / NETWORK / SECURITY / WORKAROUNDS |
 | `Justfile` | 常用命令（见上） |
-| `CLAUDE.md` | 架构指南：改动前先想清属于哪一层 |
 
 ## macOS 首次装机（nix-darwin）
 
