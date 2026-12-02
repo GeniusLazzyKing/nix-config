@@ -6,5 +6,6 @@ set -gx STARSHIP_CONFIG ~/.config/fish/starship.toml
 set -gx PATH \
     ~/.nix-profile/bin \
     /etc/profiles/per-user/$USER/bin \
+    /run/current-system/sw/bin \
     /nix/var/nix/profiles/default/bin \
     $PATH
