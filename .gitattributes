@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.fish text eol=lf
+*.nix text eol=lf
+*.toml text eol=lf
+*.kdl text eol=lf
