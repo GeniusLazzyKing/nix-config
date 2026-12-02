@@ -1,8 +1,8 @@
 # home/base/core/default.nix —— 用户层三端最小环境
-{ pkgs, ... }:
+{ pkgs, mylib, ... }:
 
 {
-  imports = [ ./fish ./git.nix ./kitty ];
+  imports = mylib.scanPaths ./.;
 
   home.sessionVariables = {
     EDITOR = "nvim";
