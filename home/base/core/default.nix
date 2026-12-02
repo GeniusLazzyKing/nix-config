@@ -10,11 +10,8 @@
     VISUAL = "nvim";
   };
 
-  # shell 与最小工具(git/wget 系统层另备一份兜底;这里保证用户层独立可用)
+  # git/fish/wget 已由系统层（modules/base/packages.nix）提供；这里只留用户层专属包
   home.packages = with pkgs; [
-    git
-    wget
-    fish
     starship
   ];
 }
