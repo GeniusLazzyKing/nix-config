@@ -1,4 +1,4 @@
-# modules/darwin/base/system.nix — macOS 系统偏好（对齐 ryan4yin/nix-config 的 modules/darwin/system.nix）
+# modules/darwin/system.nix — macOS 系统偏好（对齐 ryan4yin/nix-config 的 modules/darwin/system.nix）
 # 说明：默认项只取“通用、低风险”的部分；键盘重映射等个人向的项不放这里。
 { ... }:
 

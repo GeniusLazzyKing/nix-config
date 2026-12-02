@@ -5,9 +5,11 @@
   nixosConfigurations.t430 = mylib.nixosSystem {
     system = "x86_64-linux";
 
-    # 系统层:可复用模块聚合器 + 主机目录
+    # 系统层:可复用模块 + 主机目录（对齐 ryan4yin: 主机显式列出角色模块）
     nixos-modules = [
-      ../../../modules/nixos
+      ../../../modules/nixos/base
+      ../../../modules/nixos/desktop.nix
+      ../../../modules/nixos/power.nix
       ../../../hosts/t430
     ];
 

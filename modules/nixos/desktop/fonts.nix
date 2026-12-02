@@ -1,4 +1,4 @@
-# modules/nixos/base/fonts.nix — Linux 专属的 fontconfig 默认家族（macOS 走 CoreText，不需要）
+# modules/nixos/desktop/fonts.nix — Linux 专属的 fontconfig 默认家族（macOS 走 CoreText）
 { ... }:
 
 {

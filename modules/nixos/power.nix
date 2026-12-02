@@ -1,10 +1,11 @@
+# modules/nixos/power.nix — 电源管理（笔记本/带电池的桌面机）
 { ... }:
 
 {
   powerManagement.enable = true;
 
   services.logind.settings.Login = {
-    HandlePowerKey  = "ignore";
+    HandlePowerKey = "ignore";
     HandleLidSwitch = "suspend";
   };
 
