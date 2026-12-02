@@ -6,6 +6,12 @@
 
   # inputs 是 flake 的依赖;每一项会被拉取构建后作为参数传给 outputs 函数
   inputs = {
+    # AI coding agents (opencode)
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # 官方 nixpkgs 源,默认跟踪 nixos-unstable
     # 手动定点到某个 commit:
     #   nix flake update nixpkgs --override-input nixpkgs github:NixOS/nixpkgs/<commit-hash>
