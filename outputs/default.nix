@@ -39,7 +39,25 @@ in
     map (it: it.darwinConfigurations or { }) darwinSystemValues
   );
 
+  # 格式化工具：`nix fmt` 用它，与 modules/base/packages.nix 里的 nixfmt 同源
   formatter = forAllSystems (system: inputs.nixpkgs.legacyPackages.${system}.nixfmt);
+
+  # 开发 shell：just / nushell / nixfmt（Justfile 里 `just shell` 进这里）
+  devShells = forAllSystems (
+    system:
+    let
+      pkgs = inputs.nixpkgs.legacyPackages.${system};
+    in
+    {
+      default = pkgs.mkShell {
+        packages = [
+          pkgs.just
+          pkgs.nushell
+          pkgs.nixfmt
+        ];
+      };
+    }
+  );
 
   lib = mylib;
 }

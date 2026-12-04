@@ -20,5 +20,8 @@
     # networking tools
     curl
     wget # 原有兜底：下载/排错用
+
+    # formatting：参考仓库 just fmt 直接调 nixfmt，这里装进系统 PATH
+    nixfmt
   ];
 }
