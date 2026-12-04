@@ -1,4 +1,4 @@
-# home/base/tui/agents/packages.nix — opencode（来自 llm-agents.nix）
+# home/base/tui/agents/packages.nix — agent CLIs
 {
   pkgs,
   inputs,
@@ -16,7 +16,13 @@ let
   ];
 in
 {
-  home.packages = [ opencode ];
+  home.packages = [
+    # Agents
+    opencode
+
+    # find-docs 技能查文档用的 CLI；技能里的参数按 nixpkgs 这个包写，不是上游的 npx
+    pkgs.ctx7
+  ];
 
   # nix store 只读，自更新必然失败，直接关掉
   home.sessionVariables = {
