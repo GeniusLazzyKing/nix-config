@@ -9,6 +9,7 @@
     # 系统层:可复用模块聚合器 + 主机目录
     darwin-modules = [
       ../../../modules/darwin
+      ../../../secrets/darwin.nix
       ../../../hosts/mac
     ];
 

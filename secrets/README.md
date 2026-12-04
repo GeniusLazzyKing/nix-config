@@ -1,142 +1,275 @@
-# 密钥管理
+﻿# Secrets Management
 
-关于网站和应用的密码，详见 `../home/base/tui/password-store`（尚未迁移，见下方 TODO）。
+> For Website/App's passwords, see
+> [../home/base/tui/password-store](../home/base/tui/password-store/README.md) for more details.
 
-我的密钥通过 agenix 加密，存放在独立的私有 GitHub 仓库
-`GeniusLazzyKing/secrets` 中，并作为 flake input `mysecrets` 引入本仓库。
+All my secrets are safely encrypted via agenix, and stored in a separate private GitHub repository
+and referenced as a flake input in this flake.
 
-加密使用各主机的公钥（`/etc/ssh/ssh_host_ed25519_key.pub`），因此密钥只能在
-我配置好的主机上解密。主机密钥由 OpenSSH 在每台主机本地无密码生成，仅 root
-可读，永不离开本机。
+The encryption is done using the public keys of all my hosts (`/etc/ssh/ssh_host_ed25519_key`), so
+that they can only be decrypted on any of my configured hosts. The host keys are generated locally
+on each host by OpenSSH without a passphrase and are only readable by `root`. The host keys will
+never leave the host.
 
-这样，密钥在传输和写入 `/nix/store` 时都保持加密；只有最终使用时才解密。
-把密文放在独立私有仓库，进一步缩小了暴露面。
+In this way, all secrets are still encrypted when transmitted over the network and written to
+`/nix/store`. They are decrypted only when they are finally used.
 
-本目录包含本 `README.md` 与 `Justfile`。真正做解密的 Nix 模块在
-`modules/nixos/secrets.nix` 与 `modules/darwin/secrets.nix`（不是 `secrets/` 下，
-因为本仓库的模块目录约定如此）。
+In addition, we further improve the security of secret files by storing them in a separate private
+repository.
 
-## 两种流程，以及文件应归属哪一种
+This directory contains this `README.md`, the `Justfile` with the agenix recipes, and the
+`nixos.nix`/`darwin.nix` files that decrypt all my secrets via `agenix`. Then, I can use them in
+this flake.
 
-agenix 用于存放**几乎不变、且由 Nix 模块或服务从解密路径读取**的密钥。
-`flake.lock` 锁定了 `mysecrets`，因此 agenix 密钥是冻结版本：每次编辑都要
-更新 lock，并在所有读取该密钥的主机上重新构建、切换。
+## Two Flows, and Which One a File Belongs To
 
-其他所有内容属于同步的 dotfile：Nix 不读、经常变、或会被工具重写（只是里面
-恰好有几个密钥）。私有仓库以 age 密文把它们放在 `dotfiles/` 下，在 Nix 之外
-手动同步，没有 `agenix-rules.nix` 条目，也不需要更新 lock。
+agenix holds the secrets that barely change and that a Nix module or service reads from the
+decrypted path. `flake.lock` pins `mysecrets`, so an agenix secret is a frozen revision: each edit
+costs a lock bump plus a rebuild and switch on every host that reads it.
 
-## 哪些密钥用于加密 Secret
+Anything else is a synced dotfile: Nix does not read it, it changes often, or it is a config file
+its tool keeps rewriting that happens to carry a few secrets inside. The private repository syncs
+those as age ciphertext under `dotfiles/`, by hand and outside Nix, so there is no
+`agenix-rules.nix` entry and no lock bump. `nushell-secrets.nu` moved that way and is
+`~/.secrets/nushell-secrets.nu` now; do not re-add it to `age.secrets`. The file list stays in the
+private repository.
 
-每个密钥都可以被桌面端和离线 `recovery_key` 解密（恢复密钥尚未生成，见 TODO）。
-接收者集合的规则是 `desktop_keys ++ <需要它的主机>`。
+## Which Keys Go on a Secret
 
-当前只有一台桌面机（T430），所以 `desktop_keys` 暂时就是 T430 的 host key。
+**Every secret is decryptable by the desktops and by the offline `recovery_key`, and those two have
+identical access.** The desktops hold the trusted admin keys and are where secrets are added, edited
+and rekeyed — including `agenix -r`, which has to decrypt every secret in this repository first.
+`recovery_key` is a member of `desktop_keys`, so one rule covers both: every recipient set is
+`desktop_keys ++ <the hosts that need it>`.
 
-## 解密后的文件权限
+That also means a lost host never makes a secret unrecoverable, and that narrowing a set to the
+servers alone breaks the desktops and the recovery key together.
 
-`modules/nixos/secrets.nix` 里目前内联设置权限，约定三种预设：
+The one exception is the desktop's own restic repository password (`restic-password-desktop.age`):
+`desktop_keys` alone, because the backup servers must not be able to read desktop data.
 
-| 预设 | 权限 / 属主 | 用途 |
-| :--- | :--- | :--- |
-| `noaccess` | `0000 root` | 没有任何程序直接读取 |
-| `high_security` | `0500 root` | 仅 root 使用（服务、激活脚本） |
-| `user_readable` | `0500 <user>` | Home Manager 模块或用户读取 |
+## Decrypted File Permissions
 
-密钥由 `modules.secrets.<group>.enable` 控制，因此只存在于所属分组的主机上；
-使用它的模块也必须位于同一个开关之下。
+Most secrets in `secrets/nixos.nix` and `secrets/darwin.nix` use one of three shared presets; a few
+set `mode`/`owner` inline:
 
-用 `environment.etc` 把密钥放到 `/etc/agenix/` 有陷阱：设 `mode` 会让
-`environment.etc` 复制而非软链接，且不同时设 `user` 时副本归 root。为了让用户
-能读而放宽 mode，会让所有本地账户都能读。务必同时设 `user` 与 `mode`。
-`nix-darwin` 的 `environment.etc` 忽略这两者，因此 darwin 侧应直接用 agenix 的
-`path = "/etc/agenix/<name>"`。
+| Preset          | Mode / owner    | Use for                                          |
+| --------------- | --------------- | ------------------------------------------------ |
+| `noaccess`      | `0000` root     | a file nothing reads directly                    |
+| `high_security` | `0500` root     | root-only consumers (services, activation)       |
+| `user_readable` | `0500` `<user>` | anything a Home Manager module or the user reads |
 
-## 与参考仓库的一处关键差异：identity 需要先转换
+Secrets are gated by `modules.secrets.<group>.enable`, so a secret only exists on hosts in its
+group. A module that consumes it must sit behind the same gate.
 
-本机的 `age 1.3.2` **不接受 OpenSSH 私钥直接作为 identity**（实测报
-`no identity matched any of the recipients`）。因此在 activation 里先用
-`ssh-to-age` 把 host key 转成 age identity，再交给 agenix：
+Placing a secret under `/etc/agenix/` with `environment.etc` has one trap: setting `mode` makes
+`environment.etc` **copy** the file instead of symlinking it, and the copy is owned by root unless
+`user` is set too. Widening the mode so the user can read a root-owned copy makes it readable by
+every local account. Always set `user` together with `mode`. nix-darwin ignores both on
+`environment.etc`, so `secrets/darwin.nix` sets agenix's `path` to `/etc/agenix/<name>` instead.
 
-```nix
-age.identityPaths = [ "/run/agenix-identity/host.txt" ];
+## Adding or Updating Secrets
 
-system.activationScripts.agenixIdentity = {
-  text = ''
-    install -d -m 0700 /run/agenix-identity
-    ${pkgs.ssh-to-age}/bin/ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key \
-      > /run/agenix-identity/host.txt
-    chmod 600 /run/agenix-identity/host.txt
-  '';
-};
+> The encrypted `.age` files and `agenix-rules.nix` live in my private `nix-secrets` repository. The
+> `Justfile` referenced below lives in this repository and runs its recipes with `working-directory`
+> set to a local `~/codes/nix-secrets` checkout, so invoke it from this repository's root.
 
-system.activationScripts.agenixInstall.deps = [ "agenixIdentity" ];
-```
+This task is accomplished using the [agenix](https://github.com/ryantm/agenix) CLI tool with the
+`agenix-rules.nix` file in the private `nix-secrets` repository, so you need to have it installed
+first. Rule keys are paths relative to that file and must not start with `./` (agenix 0.18+).
 
-转换结果只落 `/run`，不进 store、不进 git。新增主机时，收件人仍用 SSH 公钥
-（经 `ssh-to-age` 转换后）加密，解密端由上面这段自动转换。
-
-## 添加或更新密钥
-
-`.age` 文件与 `agenix-rules.nix` 位于私有 `secrets` 仓库。本目录的 `Justfile`
-把 working-directory 设为本地检出的 `~/codes/nix-secrets`（可用 `SECRETS_DIR` 覆盖），
-所以要从本仓库根目录调用：
+To use agenix temporarily, run:
 
 ```bash
-just -f secrets/Justfile replace deepseek-api-key.age < plaintext
+nix shell github:ryantm/agenix#agenix
 ```
 
-> `Justfile` 里的命令参数是按 agenix 0.18 的用法写的，首次使用请核一遍
-> `agenix --help`；我还没有在这台机器上实跑过 `replace`/`edit`/`rekey`。
+or agenix provided by ragenix, run:
 
-规则键名相对 `agenix-rules.nix`，且不得以 `./` 开头（agenix 0.18+）。
+```bash
+nix shell github:ryan4yin/ragenix#ragenix
+```
 
-1. 在私有仓库编辑 `agenix-rules.nix`，为新文件加一条 `"xxx.age".publicKeys = ...;`。
-2. 从本仓库根运行 `replace`（先删再加密，不需要 sudo）；局部修改用 `edit`
-   （需要 sudo，因为它先用 host key 解密当前值）。
-3. 推送后在本仓库运行 `just upp mysecrets`，否则 `flake.lock` 仍指向旧 revision。
+Suppose you want to add a new secret file `xxx.age`. Follow these steps:
 
-## 部署
+1. Navigate to your private `nix-secrets` repository.
+2. Edit `agenix-rules.nix` and add a new entry for `xxx.age`, defining the encryption keys and the
+   secret file path, for example:
 
 ```nix
-# flake.nix
-agenix = {
-  url = "github:ryantm/agenix/0.18.0";
-  inputs.nixpkgs.follows = "nixpkgs";
-  inputs.darwin.follows = "nix-darwin";
-  inputs.home-manager.follows = "home-manager";
-};
+# This file is not imported into your NixOS configuration. It is only used for the agenix CLI.
+# agenix use the public keys defined in this file to encrypt the secrets.
+# and users can decrypt the secrets by any of the corresponding private keys.
 
-mysecrets = {
-  url = "git+ssh://git@github.com/GeniusLazzyKing/secrets.git?ref=main&shallow=1";
-  flake = false;
-};
+let
+  # Get each desktop's ssh public key with:
+  #    cat /etc/ssh/ssh_host_ed25519_key.pub
+  # If the file does not exist, generate all host keys with: sudo ssh-keygen -A
+  idol_ai = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINHZtzeaQyXwuRMLzoOAuTu8P9bu5yc5MBwo5LI3iWBV root@ai";
+
+  # An offline recovery key, generated with
+  # `ssh-keygen -t ed25519 -a 256 -C "ryan@agenix-recovery"` and kept in a safe place.
+  recovery_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHnIGH+653Oe+GQaA8zjjj7HWMWp7bWXed4q5KqY4nqG ryan@agenix-recovery";
+
+  # Every secret stays decryptable by the desktops plus the recovery key.
+  desktop_keys = [
+    idol_ai
+    recovery_key
+  ];
+
+  # The other hosts that need this specific secret.
+  hosts = [ ];
+in
+{
+  "xxx.age".publicKeys = desktop_keys ++ hosts;
+}
 ```
 
-模块见 `modules/nixos/secrets.nix`（当前声明了 `deepseek-api-key`）与
-`modules/darwin/secrets.nix`（默认关闭，等 macOS host key 确认后再开）。
+3. Create the secret file `xxx.age` from this repository's root with the [`Justfile`](./Justfile)
+   `replace` recipe, piping the plaintext on stdin:
 
-## 添加新主机
+```shell
+just -f secrets/Justfile replace xxx.age < plaintext
+```
 
-1. 在新主机 `cat /etc/ssh/ssh_host_ed25519_key.pub`（不存在则 `sudo ssh-keygen -A`）。
-2. 在已配置的主机上把它加入 `agenix-rules.nix`，运行 `just -f secrets/Justfile rekey`，
-   提交并推送私有仓库。
-3. 在本仓库 `just upp mysecrets` 更新 lock。
-4. 新主机 clone 本仓库并 `nixos-rebuild switch`，密钥会自动解密。
+`replace` deletes the target first, so agenix only encrypts to the public keys in `agenix-rules.nix`
+and never decrypts the old value — it needs no `sudo`. Use `edit` instead for a partial change to an
+existing secret: it decrypts the current value first with the host key
+(`/etc/ssh/ssh_host_ed25519_key`), so it needs `sudo`.
 
-## 故障排查
+```shell
+just -f secrets/Justfile edit xxx.age
+```
 
-- NixOS：`journalctl -b | grep -5 agenix`。
-- macOS：`tail -n 100 /Library/Logs/org.nixos.activate-agenix.stderr.log`。
-- 常见错误：
-  - `no identity matched any of the recipients` → identity 没转换，或收件人里没有
-    这台主机的公钥。
-  - `Activation script snippet 'agenixInstall' failed (1)` → 同上，看上一行的 age 报错。
+`agenix` will encrypt the file with all the public keys we defined in `agenix-rules.nix`, so all the
+users and systems defined in `agenix-rules.nix` can decrypt it with their private keys.
 
-## TODO
+After pushing, run `just upp mysecrets` in this repository: `flake.lock` pins `mysecrets`, so a new
+or changed file is invisible here until the lock moves. The repo-side steps are in
+[`.agents/skills/nix-config-secrets/SKILL.md`](../.agents/skills/nix-config-secrets/SKILL.md).
 
-- [ ] 生成离线 `recovery_key`（`ssh-keygen -t ed25519 -a 256 -C "recovery"`），
-      私钥存密码管理器/U 盘，公钥加入 `agenix-rules.nix` 的 `desktop_keys`。
-- [ ] Mac 唤醒后取 host pubkey、加入规则、`rekey`，再开 `modules/darwin/secrets.nix`。
-- [ ] `password-store` 目录尚未迁移。
-- [ ] `deepseek-api-key` 目前是临时 key，流程验证完后应换成正式 key 并删旧 key。
+## Deploying Secrets
+
+> All the operations in this section should be performed in this repository.
+
+First, add your own private `nix-secrets` repository and `agenix` as a flake input, and pass them to
+sub modules via `specialArgs`:
+
+```nix
+{
+  inputs = {
+    # ......
+
+    # secrets management, lock with git commit at May 18, 2025
+    agenix = {
+      url = "github:ryantm/agenix/4835b1dc898959d8547a871ef484930675cb47f1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # my private secrets, it's a private repository, you need to replace it with your own.
+    mysecrets = {
+      url = "git+ssh://git@github.com/ryan4yin/nix-secrets.git?shallow=1";
+      flake = false;
+    };
+  };
+
+  outputs = inputs@{ self, nixpkgs, ... }: {
+    nixosConfigurations = {
+      nixos-test = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+
+        # Set all input parameters as specialArgs of all sub-modules
+        # so that we can use the `agenix` & `mysecrets` in sub-modules
+        specialArgs = inputs;
+        modules = [
+          # ......
+
+          # import & decrypt secrets in `mysecrets` in this module
+          ./secrets/nixos.nix
+        ];
+      };
+    };
+  };
+}
+```
+
+Then, create `./secrets/nixos.nix` (or `./secrets/darwin.nix` on macOS) with the following content:
+
+```nix
+# import & decrypt secrets in `mysecrets` in this module
+{ config, pkgs, agenix, mysecrets, ... }:
+
+{
+  imports = [
+     agenix.nixosModules.default
+  ];
+
+  # if you changed this key, you need to regenerate all encrypt files from the decrypt contents!
+  age.identityPaths = [
+    # using the host key for decryption
+    # the host key is generated on every host locally by openssh, and will never leave the host.
+    # On a preservation host, use the /persistent path so the key exists at boot:
+    # "/persistent/etc/ssh/ssh_host_ed25519_key"
+    "/etc/ssh/ssh_host_ed25519_key"
+  ];
+
+  age.secrets."xxx" = {
+    # whether secrets are symlinked to age.secrets.<name>.path
+    symlink = true;
+    # target path for decrypted file
+    path = "/etc/xxx";
+    # encrypted file path
+    file =  "${mysecrets}/xxx.age";  # refer to xxx.age located in `mysecrets` repo
+    mode = "0400";
+    owner = "root";
+    group = "root";
+  };
+}
+```
+
+From now on, every time you run `nixos-rebuild switch`, it will decrypt the secrets using the
+private keys defined in `age.identityPaths`. It will then symlink the secrets to the path defined by
+the `age.secrets.<name>.path` argument, which defaults to `/run/agenix/<name>`.
+
+## Adding a new host
+
+1. `cat` the system-level public key(`/etc/ssh/ssh_host_ed25519_key.pub`) of the new host, and send
+   it to an old host which has already been configured.
+2. On the old host:
+   1. Add the public key to `agenix-rules.nix`, then rekey all the secrets:
+      `just -f secrets/Justfile rekey`.
+   2. Commit and push the changes to `nix-secrets`.
+3. On the new host:
+   1. Clone this repo and run `nixos-rebuild switch` to deploy it, all the secrets will be decrypted
+      automatically via the host private key.
+   2. A desktop also needs the synced dotfiles: regenerate their recipient list from `desktop_keys`
+      and run the sync's `restore` there before the first switch, so the shell's secret block is
+      present when the config sources it. See
+      [Two Flows](#two-flows-and-which-one-a-file-belongs-to).
+
+## Troubleshooting
+
+### 1. Nix-Darwin Module
+
+Check logs:
+
+```bash
+tail -n 100 /Library/Logs/org.nixos.activate-agenix.stderr.log
+tail -n 100 /Library/Logs/org.nixos.activate-agenix.stdout.log
+```
+
+### 2. NixOS Module
+
+Check logs:
+
+```
+journalctl | grep -5 agenix
+```
+
+## Other Replacements
+
+- [ragenix](https://github.com/yaxitech/ragenix): A Rust reimplementation of agenix.
+  - agenix is mainly written in bash, and it's error message is quite obscure, a little typo may
+    cause some errors no one can understand.
+  - with a type-safe language like Rust, we can get a better error message and less bugs.
+

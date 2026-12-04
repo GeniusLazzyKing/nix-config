@@ -26,5 +26,9 @@
 
     # agent workspace（终端多路复用风格的 agent 管理器，nixpkgs 已收录）
     herdr
+
+    # secrets/Justfile 用 nushell 做 shell、helix 做编辑器（对齐参考仓库）
+    nushell
+    helix
   ];
 }
