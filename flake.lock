@@ -123,10 +123,10 @@
     "mysecrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796383014,
-        "narHash": "sha256-rmVAoKDVVqQVa7vNdHzRaxSn8hye6DABavhvaZ+ELlY=",
+        "lastModified": 1796386500,
+        "narHash": "sha256-+GWmB5C5JPO4vJz2TctZBVNZPXQjFpcrbhiWMqhSyv0=",
         "ref": "main",
-        "rev": "90cdddab991600f12d388c6918203a80894442bb",
+        "rev": "b891c307ea52b4d136aaa5c6e15b6624cd135c91",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/GeniusLazzyKing/nix-secrets.git"
