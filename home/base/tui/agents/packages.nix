@@ -1,4 +1,4 @@
-# home/base/tui/agents/packages.nix — opencode（来自 llm-agents.nix）与 Antigravity CLI
+# home/base/tui/agents/packages.nix — opencode（来自 llm-agents.nix）
 {
   pkgs,
   inputs,
@@ -16,11 +16,7 @@ let
   ];
 in
 {
-  home.packages = [
-    opencode
-    # Antigravity CLI（命令名 agy）；来自钉住的 nixpkgs，store 只读，自更新写不进去
-    pkgs.antigravity-cli
-  ];
+  home.packages = [ opencode ];
 
   # nix store 只读，自更新必然失败，直接关掉
   home.sessionVariables = {
