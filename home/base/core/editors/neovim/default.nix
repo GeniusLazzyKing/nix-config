@@ -5,5 +5,5 @@
 {
   xdg.configFile."nvim".source =
     config.lib.file.mkOutOfStoreSymlink
-      "${config.home.homeDirectory}/nix-config/home/base/core/neovim";
+      "${config.home.homeDirectory}/nix-config/home/base/core/editors/neovim";
 }

@@ -6,5 +6,6 @@
     ../base/tui
 
     ./gui
+    ../base/gui
   ];
 }

@@ -8,6 +8,7 @@
     ../../base/home.nix
     ../../base/core
     ../../base/tui
+    ../../base/gui
   ];
 
   # home/base/home.nix 不写 homeDirectory(交给 NixOS 默认 /home/<username>);
