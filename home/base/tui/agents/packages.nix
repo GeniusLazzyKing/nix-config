@@ -24,9 +24,4 @@ in
     # written against this package, not against upstream's npx instructions.
     pkgs.ctx7
   ];
-
-  # nix store is read-only; the built-in updater can never succeed there
-  home.sessionVariables = {
-    OPENCODE_DISABLE_AUTOUPDATE = "1";
-  };
 }
