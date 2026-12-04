@@ -4,7 +4,7 @@ inputs:
 
 let
   inherit (inputs.nixpkgs) lib;
-  mylib  = import ../lib { inherit inputs; };
+  mylib = import ../lib { inherit inputs; };
   myvars = import ../vars;
 
   # 本 flake 覆盖的架构（新增架构加一行；genAttrs 惰性求值，未访问的零开销）

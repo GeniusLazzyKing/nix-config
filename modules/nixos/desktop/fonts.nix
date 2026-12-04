@@ -3,7 +3,10 @@
 
 {
   fonts.fontconfig.defaultFonts = {
-    monospace = [ "Maple Mono NF CN" "Noto Sans CJK SC" ];
+    monospace = [
+      "Maple Mono NF CN"
+      "Noto Sans CJK SC"
+    ];
     sansSerif = [ "Noto Sans CJK SC" ];
     serif = [ "Noto Serif CJK SC" ];
   };

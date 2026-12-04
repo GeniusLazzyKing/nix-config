@@ -7,6 +7,6 @@
 
   networking.hostName = "t430";
 
-  time.timeZone       = myvars.timeZone;
+  time.timeZone = myvars.timeZone;
   system.stateVersion = myvars.stateVersion;
 }

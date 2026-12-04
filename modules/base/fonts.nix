@@ -4,9 +4,9 @@
 {
   fonts.packages = [
     pkgs.maple-mono.NF-CN-unhinted # Maple Mono 等宽中文编程字体
-    pkgs.noto-fonts                # Noto 西文基础字体
-    pkgs.noto-fonts-cjk-sans       # 中文黑体（无衬线）
-    pkgs.noto-fonts-cjk-serif      # 中文宋体（衬线）
-    pkgs.noto-fonts-color-emoji    # 彩色 emoji
+    pkgs.noto-fonts # Noto 西文基础字体
+    pkgs.noto-fonts-cjk-sans # 中文黑体（无衬线）
+    pkgs.noto-fonts-cjk-serif # 中文宋体（衬线）
+    pkgs.noto-fonts-color-emoji # 彩色 emoji
   ];
 }

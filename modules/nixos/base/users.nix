@@ -5,7 +5,10 @@
   users.users.${myvars.username} = {
     isNormalUser = true;
     description = myvars.username;
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+    ];
     packages = [ ];
   };
 }

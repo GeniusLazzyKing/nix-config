@@ -1,11 +1,16 @@
 # lib/macosSystem.nix — darwinSystem + home-manager 接线
 # 由 outputs/darwin/src/<host>.nix 调用;新增 mac 不需要改这里
-{ inputs, mylib, myvars }:
+{
+  inputs,
+  mylib,
+  myvars,
+}:
 
-{ system
-, darwin-modules             # 系统层模块:可复用聚合器(modules/darwin) + 主机目录(hosts/<host>)
-, home-modules ? [ ]         # 用户层装配入口(home/hosts/darwin/<host>.nix)
-, username ? myvars.username # 系统用户(HM 管理的对象)
+{
+  system,
+  darwin-modules, # 系统层模块:可复用聚合器(modules/darwin) + 主机目录(hosts/<host>)
+  home-modules ? [ ], # 用户层装配入口(home/hosts/darwin/<host>.nix)
+  username ? myvars.username, # 系统用户(HM 管理的对象)
 }:
 
 inputs.nix-darwin.lib.darwinSystem {
@@ -20,8 +25,8 @@ inputs.nix-darwin.lib.darwinSystem {
     inputs.home-manager.darwinModules.home-manager
     {
       home-manager = {
-        useGlobalPkgs    = true;
-        useUserPackages  = true;
+        useGlobalPkgs = true;
+        useUserPackages = true;
         extraSpecialArgs = { inherit inputs mylib myvars; };
         # HM 接管已存在的配置文件时改名为 *.hm-backup 而不是报错
         backupFileExtension = "hm-backup";

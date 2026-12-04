@@ -5,12 +5,12 @@
 
 {
   xdg.configFile = {
-    "fish/config.fish".source                = ./config.fish;
-    "fish/starship.toml".source              = ./starship.toml;
+    "fish/config.fish".source = ./config.fish;
+    "fish/starship.toml".source = ./starship.toml;
     "fish/conf.d/01-environment.fish".source = ./conf.d/01-environment.fish;
-    "fish/conf.d/02-aliases.fish".source     = ./conf.d/02-aliases.fish;
-    "fish/conf.d/03-colors.fish".source      = ./conf.d/03-colors.fish;
-    "fish/conf.d/04-starship.fish".source    = ./conf.d/04-starship.fish;
-    "fish/conf.d/05-fzf.fish".source         = ./conf.d/05-fzf.fish;
+    "fish/conf.d/02-aliases.fish".source = ./conf.d/02-aliases.fish;
+    "fish/conf.d/03-colors.fish".source = ./conf.d/03-colors.fish;
+    "fish/conf.d/04-starship.fish".source = ./conf.d/04-starship.fish;
+    "fish/conf.d/05-fzf.fish".source = ./conf.d/05-fzf.fish;
   };
 }
