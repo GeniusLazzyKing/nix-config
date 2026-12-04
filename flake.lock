@@ -120,6 +120,24 @@
         "type": "github"
       }
     },
+    "mysecrets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796381215,
+        "narHash": "sha256-21iZz6NlUdMFLX4RyqikRAPcQE2F+OiVOotYo3WZI4U=",
+        "ref": "main",
+        "rev": "74237fc101fed390acc35ab0c5d0739ff0726957",
+        "shallow": true,
+        "type": "git",
+        "url": "ssh://git@github.com/GeniusLazzyKing/secrets.git"
+      },
+      "original": {
+        "ref": "main",
+        "shallow": true,
+        "type": "git",
+        "url": "ssh://git@github.com/GeniusLazzyKing/secrets.git"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -182,6 +200,7 @@
         "agenix": "agenix",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
+        "mysecrets": "mysecrets",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",
         "noctalia": "noctalia"

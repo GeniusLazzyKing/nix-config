@@ -46,6 +46,14 @@ in
     #   mode = "0400";
     #   owner = myvars.username;
     # };
-    age.secrets = { };
+    age.secrets = {
+      deepseek-api-key = {
+        # 上游: secrets 私有仓库(flake input mysecrets),只放 age 密文
+        file = "${inputs.mysecrets}/secrets/deepseek-api-key.age";
+        path = "/run/agenix/deepseek-api-key";
+        mode = "0400";
+        owner = myvars.username;
+      };
+    };
   };
 }
