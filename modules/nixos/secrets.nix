@@ -29,9 +29,24 @@ in
     ];
 
     # 用本机 SSH host 私钥在 switch/开机时解密
+    # age 1.3.2 不接受 OpenSSH 私钥直接作为 identity(实测 "no identity matched"),
+    # 所以 activation 里先用 ssh-to-age 把 host key 转换成 age identity 再交给 agenix。
+    # 转换结果只落 /run(不进 store、不进 git)。
     age.identityPaths = [
-      "/etc/ssh/ssh_host_ed25519_key"
+      "/run/agenix-identity/host.txt"
     ];
+
+    system.activationScripts.agenixIdentity = {
+      text = ''
+        install -d -m 0700 /run/agenix-identity
+        ${pkgs.ssh-to-age}/bin/ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key \
+          > /run/agenix-identity/host.txt
+        chmod 600 /run/agenix-identity/host.txt
+      '';
+    };
+
+    # 让 agenix 的解密步骤排在 identity 生成之后
+    system.activationScripts.agenixInstall.deps = [ "agenixIdentity" ];
 
     # 声明密钥的样板（建好私有仓库后取消注释并改路径）：
     #
