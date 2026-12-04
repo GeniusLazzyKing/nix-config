@@ -1,0 +1,53 @@
+# Noctalia 基线配置（声明式层）
+#
+# 部署方式：home-manager 以 out-of-store 符号链接把本文件放到
+#   ~/.config/noctalia/config.toml
+# 编辑本文件后 Noctalia 会热重载，不需要 home-manager switch。
+#
+# 加载顺序（后者覆盖前者）：
+#   1. 本文件（仓库）
+#   2. ~/.config/noctalia/host-<host>.toml（仓库，按字母序在本文件之后）
+#   3. ~/.local/state/noctalia/settings.toml（设置界面写入，不受管，优先级最高）
+#
+# 维护约定：只把稳定、跨机一致的项放这里。壁纸轮换、锁屏小组件几何、通知
+# 历史这类易变数据留在状态层，不进仓库。当前各项逐字取自状态层现有值，
+# 因此行为与纳入声明式管理之前一致；状态层仍然是最终生效的那一份。
+
+config_version = 20
+
+[bar.default]
+center = [ "workspaces" ]
+end = [ "tray", "notifications", "network", "bluetooth", "input_volume", "volume", "brightness", "battery", "clock" ]
+margin_ends = 0
+radius = 0
+start = [ "session", "control-center", "launcher", "wallpaper" ]
+
+[location]
+address = "jiaxing,china"
+auto_locate = true
+
+[shell]
+button_borders = false
+card_borders = false
+input_borders = false
+lang = "zh-Hans"
+popup_borders = false
+
+    [shell.launcher]
+    app_grid = true
+
+[theme]
+builtin = "Gruvbox"
+community_palette = "Oxocarbon"
+mode = "dark"
+source = "builtin"
+wallpaper_scheme = "m3-content"
+
+[widget.clock]
+capsule = true
+
+[widget.sysmon]
+stat = "ram_used"
+
+[widget.tray]
+colorize_icons = true
