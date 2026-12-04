@@ -58,6 +58,23 @@
       flake = false;
     };
 
+    # agent skills (flake inputs, flake = false)
+    mattpocock-skills = {
+      url = "github:ryan4yin/mattpocock-skills";
+      flake = false;
+    };
+    i-have-adhd = {
+      url = "github:ryan4yin/i-have-adhd";
+      flake = false;
+    };
+    humanizer = {
+      url = "github:blader/humanizer/v3.1.0";
+      flake = false;
+    };
+    ponytail = {
+      url = "github:DietrichGebert/ponytail/v5.3.3";
+      flake = false;
+    };
     ########################  模板:未来按需解锁的输入  ########################
     #
     # # stable 源:unstable 上某个包坏掉时,从这里定点取包
