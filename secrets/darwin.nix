@@ -1,4 +1,4 @@
-{
+﻿{
   pkgs,
   agenix,
   mysecrets,
@@ -51,11 +51,8 @@
       # ---------------------------------------------
       # only root can read this file.
       # ---------------------------------------------
-      # "wifi-password" = {
-      #   file = "${mysecrets}/desktop/wifi-password.age";
-      #   path = "/etc/agenix/wifi-password";
-      # }
-      // high_security;
+      # "wifi-password" = { file = "${mysecrets}/desktop/wifi-password.age"; path = "/etc/agenix/wifi-password"; } // high_security;
     };
 
 }
+

@@ -1,4 +1,4 @@
-{
+﻿{
   lib,
   config,
   pkgs,
@@ -59,10 +59,8 @@ in
       # ---------------------------------------------
       # only root can read this file.
       # ---------------------------------------------
-      # "wifi-password" = {
-      #   file = "${mysecrets}/desktop/wifi-password.age";
-      # }
-      // high_security;
+      # "wifi-password" = { file = "${mysecrets}/desktop/wifi-password.age"; } // high_security;
     };
   };
 }
+
