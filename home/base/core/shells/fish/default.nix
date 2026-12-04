@@ -12,5 +12,6 @@
     "fish/conf.d/03-colors.fish".source = ./conf.d/03-colors.fish;
     "fish/conf.d/04-starship.fish".source = ./conf.d/04-starship.fish;
     "fish/conf.d/05-fzf.fish".source = ./conf.d/05-fzf.fish;
+    "fish/conf.d/07-agent-env.fish".source = ./conf.d/07-agent-env.fish;
   };
 }
