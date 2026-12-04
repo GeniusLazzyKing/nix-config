@@ -1,13 +1,13 @@
 # home/base/tui/agents/packages.nix — agent CLIs
 {
   pkgs,
-  inputs,
+  llm-agents,
   ...
 }:
 let
-  system = pkgs.stdenv.hostPlatform.system;
-  agentPackages = inputs.llm-agents.packages.${system};
-  # llm-agents.nix 仍把它暴露为 opencode2（与 v1 共存），这里重新暴露成 opencode
+  agentPackages = llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  # llm-agents.nix still exposes OpenCode V2 as `opencode2` so it can coexist
+  # with the v1 package. Re-expose its binary under the normal command name.
   opencode = pkgs.linkFarm "opencode" [
     {
       name = "bin/opencode";
@@ -20,11 +20,12 @@ in
     # Agents
     opencode
 
-    # find-docs 技能查文档用的 CLI；技能里的参数按 nixpkgs 这个包写，不是上游的 npx
+    # Docs lookup CLI behind the find-docs skill (agents/skills/find-docs). The skill's flags are
+    # written against this package, not against upstream's npx instructions.
     pkgs.ctx7
   ];
 
-  # nix store 只读，自更新必然失败，直接关掉
+  # nix store is read-only; the built-in updater can never succeed there
   home.sessionVariables = {
     OPENCODE_DISABLE_AUTOUPDATE = "1";
   };
