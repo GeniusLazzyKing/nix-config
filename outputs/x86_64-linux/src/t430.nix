@@ -10,6 +10,7 @@
       ../../../modules/nixos/base
       ../../../modules/nixos/desktop.nix
       ../../../modules/nixos/power.nix
+      ../../../modules/nixos/secrets.nix
       ../../../hosts/t430
     ];
 
