@@ -10,3 +10,8 @@
   time.timeZone = myvars.timeZone;
   system.stateVersion = myvars.stateVersion;
 }
+
+# 原生 mihomo（TUN）。启用前先把订阅配置放到 ~/.config/mihomo/config.yaml
+# （参考 modules/nixos/desktop/mihomo-generate.nu），然后取消注释：
+# modules.networking.mihomo.enable = true;
+# modules.networking.mihomo.resolvedIntegration = true;
