@@ -79,7 +79,7 @@ system.activationScripts.agenixInstall.deps = [ "agenixIdentity" ];
 ## 添加或更新密钥
 
 `.age` 文件与 `agenix-rules.nix` 位于私有 `secrets` 仓库。本目录的 `Justfile`
-把 working-directory 设为本地检出的 `~/secrets-repo`（可用 `SECRETS_DIR` 覆盖），
+把 working-directory 设为本地检出的 `~/codes/nix-secrets`（可用 `SECRETS_DIR` 覆盖），
 所以要从本仓库根目录调用：
 
 ```bash
