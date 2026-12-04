@@ -38,9 +38,13 @@ switch:
 build:
     nixos-rebuild build --flake .#$(hostname)
 
-# 格式化全部 nix 文件
+# 格式化全部 nix 文件（nix fmt 无参会等 stdin，所以显式给文件）
 fmt:
-    nix fmt
+    find . -name '*.nix' -not -path './.git/*' -print0 | xargs -0 nixfmt
+
+# 只检查不修改（提交前/CI 用）
+fmt-check:
+    find . -name '*.nix' -not -path './.git/*' -print0 | xargs -0 nixfmt --check
 
 # 更新 flake.lock
 update:
