@@ -15,7 +15,7 @@
 
 inputs.nixpkgs.lib.nixosSystem {
   inherit system;
-  specialArgs = { inherit inputs mylib myvars; };
+  specialArgs = inputs // { inherit inputs mylib myvars; };
   modules = nixos-modules ++ [
     # ── Home Manager 桥接 ──
     inputs.home-manager.nixosModules.default
@@ -23,7 +23,7 @@ inputs.nixpkgs.lib.nixosSystem {
       home-manager = {
         useGlobalPkgs = true;
         useUserPackages = true;
-        extraSpecialArgs = { inherit inputs mylib myvars; };
+        extraSpecialArgs = inputs // { inherit inputs mylib myvars; };
         # HM 接管已存在的配置文件(如 ~/.config/fish/config.fish)时,
         # 自动把原文件改名为 *.hm-backup 而不是报错
         backupFileExtension = "hm-backup";

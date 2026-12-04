@@ -15,7 +15,7 @@
 
 inputs.nix-darwin.lib.darwinSystem {
   inherit system;
-  specialArgs = { inherit inputs mylib myvars; };
+  specialArgs = inputs // { inherit inputs mylib myvars; };
   modules = darwin-modules ++ [
     # nix-darwin 不做 Linux 那样的平台探测:nixpkgs 必须显式声明目标平台,
     # 否则会退化成求值机的架构(在 x86_64 Linux 上求值 mac 配置时会错位)
@@ -27,7 +27,7 @@ inputs.nix-darwin.lib.darwinSystem {
       home-manager = {
         useGlobalPkgs = true;
         useUserPackages = true;
-        extraSpecialArgs = { inherit inputs mylib myvars; };
+        extraSpecialArgs = inputs // { inherit inputs mylib myvars; };
         # HM 接管已存在的配置文件时改名为 *.hm-backup 而不是报错
         backupFileExtension = "hm-backup";
 

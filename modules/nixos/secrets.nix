@@ -1,60 +1,67 @@
+# modules/nixos/secrets.nix — agenix（形状对齐参考仓库 ryan4yin/nix-config）
+# 参数 `agenix` / `mysecrets` 可直接使用，因为 lib/nixosSystem.nix 把 flake inputs
+# 摊进了 specialArgs（inputs // { inherit inputs mylib myvars; }）。
 {
-  inputs,
+  agenix,
   config,
   lib,
+  mysecrets,
   myvars,
   pkgs,
   ...
 }:
+with lib;
 let
   cfg = config.modules.secrets;
 
-  highSecurity = {
-    mode = "0400";
+  high_security = {
+    mode = "0500";
     owner = "root";
   };
-
-  userReadable = {
-    mode = "0400";
+  user_readable = {
+    mode = "0500";
     owner = myvars.username;
   };
 in
 {
   imports = [
-    inputs.agenix.nixosModules.default
+    agenix.nixosModules.default
   ];
 
   options.modules.secrets = {
-    desktop.enable = lib.mkEnableOption "NixOS secrets for desktop hosts";
+    desktop.enable = mkEnableOption "NixOS Secrets for Desktops";
+
+    preservation.enable = mkEnableOption "whether use preservation and ephemeral root file system";
   };
 
-  config = lib.mkIf cfg.desktop.enable {
-    # 安装 agenix 命令行工具
+  config = mkIf cfg.desktop.enable {
     environment.systemPackages = [
-      inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+      agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 
-    # 使用本机 SSH Host 私钥在开机/switch 时自动解密
-    age.identityPaths = [
-      "/etc/ssh/ssh_host_ed25519_key"
-    ];
+    # 若更换了 identity，需要用新私钥重新加密所有密文
+    age.identityPaths =
+      if cfg.preservation.enable then
+        [
+          # 开机就要能解密，所以用真实路径（带 /persistent/ 前缀）
+          "/persistent/etc/ssh/ssh_host_ed25519_key"
+        ]
+      else
+        [
+          "/etc/ssh/ssh_host_ed25519_key"
+        ];
 
     age.secrets = {
-      # 已创建：DeepSeek API key（仅用户可读）
+      # DeepSeek API key（用户可读，供 opencode 等读取）
       "deepseek-api-key" = {
-        file = "${inputs.mysecrets}/secrets/deepseek-api-key.age";
+        file = "${mysecrets}/secrets/deepseek-api-key.age";
       }
-      // userReadable;
+      // user_readable;
 
-      # 示例 1：仅 root/系统服务可读（创建好对应 .age 文件后取消注释）
+      # 示例：仅系统服务可读
       # "wifi-password" = {
-      #   file = "${inputs.mysecrets}/secrets/wifi-password.age";
-      # } // highSecurity;
-
-      # 示例 2：普通用户可读（例如给 Home Manager 或命令行工具读取）
-      # "nix-access-tokens" = {
-      #   file = "${inputs.mysecrets}/secrets/nix-access-tokens.age";
-      # } // userReadable;
+      #   file = "${mysecrets}/secrets/wifi-password.age";
+      # } // high_security;
     };
   };
 }
