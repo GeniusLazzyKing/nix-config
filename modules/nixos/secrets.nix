@@ -2,21 +2,20 @@
   inputs,
   config,
   lib,
-  pkgs,
   myvars,
+  pkgs,
   ...
 }:
-with lib;
 let
   cfg = config.modules.secrets;
 
-  # 与参考仓库一致的两档权限
-  high_security = {
-    mode = "0500";
+  highSecurity = {
+    mode = "0400";
     owner = "root";
   };
-  user_readable = {
-    mode = "0500";
+
+  userReadable = {
+    mode = "0400";
     owner = myvars.username;
   };
 in
@@ -26,25 +25,36 @@ in
   ];
 
   options.modules.secrets = {
-    desktop.enable = mkEnableOption "NixOS Secrets for Desktops";
+    desktop.enable = lib.mkEnableOption "NixOS secrets for desktop hosts";
   };
 
-  config = mkIf cfg.desktop.enable {
+  config = lib.mkIf cfg.desktop.enable {
+    # 安装 agenix 命令行工具
     environment.systemPackages = [
-      inputs.agenix.packages."${pkgs.stdenv.hostPlatform.system}".default
+      inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 
-    # age 原生支持 OpenSSH 私钥作 identity，因此和参考仓库一样直接指主机私钥，
-    # 不用 ssh-to-age 转换。
+    # 使用本机 SSH Host 私钥在开机/switch 时自动解密
     age.identityPaths = [
       "/etc/ssh/ssh_host_ed25519_key"
     ];
 
     age.secrets = {
+      # 已创建：DeepSeek API key（仅用户可读）
       "deepseek-api-key" = {
         file = "${inputs.mysecrets}/secrets/deepseek-api-key.age";
       }
-      // user_readable;
+      // userReadable;
+
+      # 示例 1：仅 root/系统服务可读（创建好对应 .age 文件后取消注释）
+      # "wifi-password" = {
+      #   file = "${inputs.mysecrets}/secrets/wifi-password.age";
+      # } // highSecurity;
+
+      # 示例 2：普通用户可读（例如给 Home Manager 或命令行工具读取）
+      # "nix-access-tokens" = {
+      #   file = "${inputs.mysecrets}/secrets/nix-access-tokens.age";
+      # } // userReadable;
     };
   };
 }
