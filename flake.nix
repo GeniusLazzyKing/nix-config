@@ -54,7 +54,7 @@
     # 私有密钥源:仓库里只有 age 密文,由 agenix 在 activation 时解密。
     # 明文永不进 git/nix/store;ssh 访问走本机 github.com 的 IdentityFile。
     mysecrets = {
-      url = "git+ssh://git@github.com/GeniusLazzyKing/secrets.git?ref=main&shallow=1";
+      url = "git+ssh://git@github.com/GeniusLazzyKing/nix-secrets.git?ref=main&shallow=1";
       flake = false;
     };
 

@@ -129,13 +129,13 @@
         "rev": "90cdddab991600f12d388c6918203a80894442bb",
         "shallow": true,
         "type": "git",
-        "url": "ssh://git@github.com/GeniusLazzyKing/secrets.git"
+        "url": "ssh://git@github.com/GeniusLazzyKing/nix-secrets.git"
       },
       "original": {
         "ref": "main",
         "shallow": true,
         "type": "git",
-        "url": "ssh://git@github.com/GeniusLazzyKing/secrets.git"
+        "url": "ssh://git@github.com/GeniusLazzyKing/nix-secrets.git"
       }
     },
     "nix-darwin": {
