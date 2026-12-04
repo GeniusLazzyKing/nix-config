@@ -1,4 +1,4 @@
-﻿{
+{
   pkgs,
   agenix,
   mysecrets,
