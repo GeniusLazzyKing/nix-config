@@ -23,5 +23,8 @@
 
     # formatting：参考仓库 just fmt 直接调 nixfmt，这里装进系统 PATH
     nixfmt
+
+    # agent workspace（终端多路复用风格的 agent 管理器，nixpkgs 已收录）
+    herdr
   ];
 }
