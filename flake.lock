@@ -123,10 +123,10 @@
     "mysecrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796381215,
-        "narHash": "sha256-21iZz6NlUdMFLX4RyqikRAPcQE2F+OiVOotYo3WZI4U=",
+        "lastModified": 1796383014,
+        "narHash": "sha256-rmVAoKDVVqQVa7vNdHzRaxSn8hye6DABavhvaZ+ELlY=",
         "ref": "main",
-        "rev": "74237fc101fed390acc35ab0c5d0739ff0726957",
+        "rev": "90cdddab991600f12d388c6918203a80894442bb",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/GeniusLazzyKing/secrets.git"
