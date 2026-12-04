@@ -39,16 +39,22 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # 密钥管理(secrets/ 目录只放密文)
+    agenix = {
+      url = "github:ryantm/agenix/0.18.0";
+      # replaced with a type-safe reimplementation to get a better error message and less bugs.
+      # url = "github:ryan4yin/ragenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      # Reuse the flake's own nix-darwin / home-manager instead of agenix's
+      # pinned copies, collapsing duplicate lock nodes.
+      inputs.darwin.follows = "nix-darwin";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     ########################  模板:未来按需解锁的输入  ########################
     #
     # # stable 源:unstable 上某个包坏掉时,从这里定点取包
     # nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
-    #
-    # # 密钥管理(secrets/ 目录只放密文)
-    # agenix = {
-    #   url = "github:ryantm/agenix";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
     #
     # # 声明式分区(给新机器装机用)
     # disko = {
